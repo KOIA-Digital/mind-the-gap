@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mind the Gap: Solana calls Wall Street's open</title>
+<meta name="description" content="Wall Street closes. Solana doesn't. Tokenized stocks keep trading overnight and all weekend: their price is the market's call on the next open. We score every call.">
+<meta property="og:title" content="Mind the Gap">
+<meta property="og:description" content="Wall Street closes. Solana doesn't. See how Solana's tokenized stocks call the next open, and how often they get it right.">
+<link rel="icon" href="/logo.svg">
+<style>
+:root{--bg:#000;--fg:#f4f1ea;--dim:#8a877f;--line:#1d1c1a;--y:#ffd400;--up:#2fd480;--dn:#ff4d5e;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.edge{height:14px;background:repeating-linear-gradient(90deg,var(--y) 0 44px,#000 44px 56px)}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:15px;text-decoration:none}
+.logo img{height:30px;display:block}
+.pill{font:600 12px var(--mono);padding:6px 10px;border-radius:99px;background:#141310;color:var(--dim);white-space:nowrap}
+.pill b{color:var(--fg)}
+.pill .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:var(--dn);vertical-align:1px}
+.pill.open .dot{background:var(--up)}
+h1{font-size:clamp(38px,7vw,76px);line-height:.98;letter-spacing:-.03em;margin:34px 0 14px;font-weight:800}
+h1 em{font-style:normal;color:var(--y)}
+.lede{font-size:18px;color:var(--dim);max-width:640px;margin:0 0 34px}
+h2{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:56px 0 14px;font-weight:700}
+.calls{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.call{background:var(--bg);padding:14px 12px;display:flex;flex-direction:column;gap:4px;text-decoration:none}
+.call .t{font-weight:700;display:flex;align-items:center;gap:7px}
+.call .t img{width:20px;height:20px;border-radius:50%}
+.call .g{font:700 26px var(--mono);letter-spacing:-.02em}
+.call .s{font:12px var(--mono);color:var(--dim)}
+.up{color:var(--up)}.dn{color:var(--dn)}.flat{color:var(--dim)}
+.record{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px;align-items:end}
+.big{font:800 clamp(64px,12vw,128px)/0.9 var(--mono);letter-spacing:-.05em;color:var(--y)}
+.stat .n{font:700 34px var(--mono);letter-spacing:-.03em}
+.stat .l,.big+.l{color:var(--dim);font-size:14px;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);white-space:nowrap}
+td.name{font-family:inherit}
+td.name .tk{font-weight:700}
+td.name .co{color:var(--dim);font-size:12px;margin-left:6px}
+td.name img{width:20px;height:20px;border-radius:50%;vertical-align:-5px;margin-right:8px}
+tr.row{cursor:pointer}
+tr.row:hover td{background:#0c0b0a}
+tr.det td{background:#0c0b0a;text-align:left;white-space:normal}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font:600 12px var(--mono);padding:6px 11px;border-radius:99px;background:#141310;color:var(--dim);border:0;cursor:pointer}
+.chip.on{background:var(--y);color:#000}
+.bars{display:flex;flex-direction:column;gap:6px;padding:6px 0}
+.bar{display:grid;grid-template-columns:150px 1fr 1fr 34px;gap:10px;align-items:center;font:12px var(--mono)}
+.bar .track{height:8px;position:relative;background:#1a1916;border-radius:2px}
+.bar .track i{position:absolute;top:0;bottom:0;border-radius:2px}
+.bar .track:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#444}
+.hit{color:var(--up)}.miss{color:var(--dn)}
+.wk td{font-size:13px}
+.how{color:var(--dim);max-width:720px}
+.how b{color:var(--fg)}
+footer{margin:70px 0 40px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.spark{width:90px;height:24px;display:block;margin-left:auto}
+.scroll{overflow-x:auto}
+.loading{color:var(--dim);font:14px var(--mono);padding:40px 0}
+@media (max-width:720px){.record{grid-template-columns:1fr 1fr}.record>div:first-child{grid-column:1/-1}.hide-s{display:none}.bar{grid-template-columns:96px 1fr 1fr 28px}}
+</style>
+</head>
+<body>
+<div class="edge"></div>
+<div class="wrap">
+  <header>
+    <a class="logo" href="/"><img src="/logo.svg" alt="" onerror="this.remove()"><span>Mind the Gap</span></a>
+    <span class="pill" id="mkt"><span class="dot"></span>…</span>
+  </header>
+
+  <h1 id="h1">Wall Street closes.<br><em>Solana doesn't.</em></h1>
+  <p class="lede" id="lede">Tokenized stocks keep trading on Solana overnight and all weekend. Their price is the market's call on the next open. We score every call.</p>
+
+  <div id="app"><div class="loading">Reading the tape…</div></div>
+
+  <h2>How it works</h2>
+  <div class="how">
+    <p><b>The close.</b> Each stock token's price at the 4 pm ET bell.</p>
+    <p><b>The call.</b> The token's last price before the 9:30 am ET open, set by traders on Solana while the exchange was shut.</p>
+    <p><b>The outcome.</b> The token's price 30 minutes after the open, when it trades back in line with the real stock.</p>
+    <p><b>A hit</b> is a call that pointed the right way, counted only when the stock moved at least 0.25% at the open. <b>Priced in</b> is the median share of the opening move the call already had.</p>
+    <p>Every tokenized stock on Solana from xStocks, Backpack and Ondo that CoinGecko tracks: hourly prices for the last 90 days from the CoinGecko API, live prices every 10 minutes.</p>
+  </div>
+
+  <footer>
+    <span>Data: <a href="https://www.coingecko.com/en/api">CoinGecko API</a> · Tokens on Solana · Not investment advice.</span>
+    <span id="upd"></span>
+  </footer>
+</div>
+<div class="edge"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const pct = (x, d = 2) => x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x * 100).toFixed(d) + "%";
+const cls = (x, f = 0.0005) => x == null ? "flat" : x > f ? "up" : x < -f ? "dn" : "flat";
+const usd = (x) => x == null ? "–" : x >= 1000 ? "$" + x.toLocaleString("en-US", { maximumFractionDigits: 0 }) : "$" + x.toPrecision(4);
+const rate = (s) => s && s.decided ? Math.round(s.hitRate * 100) + "%" : "–";
+const fmtDay = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+function until(t) {
+  let m = Math.max(0, Math.round((t - Date.now()) / 60000));
+  const d = Math.floor(m / 1440); m -= d * 1440;
+  const h = Math.floor(m / 60); m -= h * 60;
+  return (d ? d + "d " : "") + (d || h ? h + "h " : "") + m + "m";
+}
+function spark(a) {
+  if (!a || a.length < 2) return "";
+  const lo = Math.min(...a), hi = Math.max(...a), w = 90, h = 24;
+  const pts = a.map((v, i) => [(i / (a.length - 1)) * w, h - 2 - ((v - lo) / (hi - lo || 1)) * (h - 4)]);
+  const c = a.at(-1) >= a[0] ? "var(--up)" : "var(--dn)";
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="${c}" stroke-width="1.5" points="${pts.map((p) => p.map((n) => n.toFixed(1)).join(",")).join(" ")}"/></svg>`;
+}
+
+let B, issuer = "All", sortKey = "gap", sortDir = -1, openRow = null;
+const LIQ = 20000; // tokens trading under $20k a day are too thin to headline
+
+function header() {
+  const m = B.market;
+  const el = $("#mkt");
+  if (m.open) { el.className = "pill open"; el.innerHTML = `<span class="dot"></span>Market open · closes in <b>${until(m.current.close)}</b>`; }
+  else { el.className = "pill"; el.innerHTML = `<span class="dot"></span>Market closed · opens in <b>${until(m.nextOpen.open)}</b>`; }
+}
+
+function render() {
+  header();
+  const m = B.market;
+  const liquid = B.stocks.filter((s) => (s.volume ?? LIQ) >= LIQ);
+  let html = "";
+
+  if (!m.open) {
+    const calls = liquid.filter((s) => s.live?.gap != null).sort((a, b) => Math.abs(b.live.gap) - Math.abs(a.live.gap)).slice(0, 12);
+    const kind = new Date(m.nextOpen.open).getUTCDay() === 1 ? "Monday's" : "the next";
+    html += `<h2>Solana's call on ${kind} open · ${fmtDay(new Date(m.nextOpen.open).toISOString().slice(0, 10))}</h2>
+    <div class="calls">${calls.map((s) => `<a class="call" href="https://jup.ag/tokens/${s.mint}" target="_blank" rel="noopener">
+      <span class="t"><img src="${esc(s.image)}" alt="" loading="lazy">${esc(s.ticker)}</span>
+      <span class="g ${cls(s.live.gap)}">${pct(s.live.gap)}</span>
+      <span class="s">${usd(s.live.price)} · closed ${usd(s.live.closePx)}</span></a>`).join("")}</div>`;
+  } else if (B.lastWeekend) {
+    html += `<h2>Market's open. Next call from ${fmtDay(new Date(m.current.close).toISOString().slice(0, 10))} 4 pm ET</h2>`;
+  }
+
+  const o = B.overall, w = B.weekend, n = B.overnight;
+  html += `<h2>Track record · since ${B.since ? fmtDay(B.since) : "–"}</h2>
+  <div class="record">
+    <div><div class="big">${rate(o)}</div><div class="l">of opening moves Solana called the right way: ${o.hits} of ${o.decided} calls across ${B.stocks.length} tokens.</div></div>
+    <div class="stat"><div class="n">${rate(w)}</div><div class="l">over weekends and holidays (${w.decided} calls)</div></div>
+    <div class="stat"><div class="n">${o.pricedIn == null ? "–" : Math.round(o.pricedIn * 100) + "%"}</div><div class="l">of the opening move was already in the price (median)</div></div>
+  </div>`;
+
+  const lw = B.lastWeekend;
+  if (lw) {
+    const rows = lw.gaps.filter((g) => g.decided).slice(0, 10);
+    html += `<h2>Last weekend · ${fmtDay(lw.from)} close → ${fmtDay(lw.to)} open · ${rate(lw.score)} called</h2>
+    <div class="bars">${rows.map(barRow).join("")}</div>
+    <div class="s" style="font:12px var(--mono);color:var(--dim);margin-top:8px">Left bar: Solana's call. Right bar: what happened at the open.</div>`;
+  }
+
+  const issuers = ["All", ...new Set(B.stocks.map((s) => s.issuer))];
+  html += `<h2>Every stock on Solana</h2>
+  <div class="chips">${issuers.map((i) => `<button class="chip ${i === issuer ? "on" : ""}" data-i="${esc(i)}">${esc(i)}${i === "All" ? "" : " · " + issuerRate(i)}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr>
+    <th data-k="ticker">Stock</th><th data-k="price">Price</th><th data-k="gap">${m.open ? "Today" : "Call now"}</th>
+    <th data-k="all">Called</th><th data-k="weekend" class="hide-s">Weekends</th><th data-k="move" class="hide-s">Median move</th><th data-k="volume" class="hide-s">Vol 24h</th><th class="hide-s">7 days</th>
+  </tr></thead><tbody>${table()}</tbody></table></div>`;
+
+  $("#app").innerHTML = html;
+  $("#upd").textContent = "Updated " + new Date(B.updatedAt).toLocaleTimeString();
+  document.querySelectorAll(".chip").forEach((b) => b.onclick = () => { issuer = b.dataset.i; render(); });
+  document.querySelectorAll("th[data-k]").forEach((th) => th.onclick = () => { const k = th.dataset.k; sortDir = sortKey === k ? -sortDir : -1; sortKey = k; render(); });
+  document.querySelectorAll("tr.row").forEach((tr) => tr.onclick = () => { openRow = openRow === tr.dataset.id ? null : tr.dataset.id; render(); });
+}
+
+function issuerRate(i) {
+  const ss = B.stocks.filter((s) => s.issuer === i);
+  const d = ss.reduce((a, s) => a + s.all.decided, 0), h = ss.reduce((a, s) => a + s.all.hits, 0);
+  return d ? Math.round((h / d) * 100) + "%" : "–";
+}
+
+function barRow(g) {
+  const sc = 1 / Math.max(0.01, ...B.lastWeekend.gaps.filter((x) => x.decided).map((x) => Math.max(Math.abs(x.actualGap), Math.abs(x.callGap))));
+  const bar = (v) => {
+    const wv = Math.min(50, Math.abs(v) * sc * 50);
+    return `<span class="track"><i style="background:${v >= 0 ? "var(--up)" : "var(--dn)"};${v >= 0 ? "left:50%" : "right:50%"};width:${wv}%"></i></span>`;
+  };
+  return `<div class="bar"><span>${esc(g.ticker)} <span class="${cls(g.callGap)}">${pct(g.callGap, 1)}</span> → <span class="${cls(g.actualGap)}">${pct(g.actualGap, 1)}</span></span>${bar(g.callGap)}${bar(g.actualGap)}<span class="${g.hit ? "hit" : "miss"}">${g.hit ? "✓" : "✗"}</span></div>`;
+}
+
+function val(s, k) {
+  switch (k) {
+    case "ticker": return s.ticker;
+    case "price": return s.live?.price ?? 0;
+    case "gap": return B.market.open ? (s.spark?.length ? s.live.price / s.live.closePx - 1 : 0) : (s.live?.gap ?? -9);
+    case "all": return s.all.decided ? s.all.hitRate : -1;
+    case "weekend": return s.weekend.decided ? s.weekend.hitRate : -1;
+    case "move": return s.all.medianMove ?? 0;
+    case "volume": return s.volume ?? 0;
+  }
+}
+
+function table() {
+  const list = B.stocks.filter((s) => issuer === "All" || s.issuer === issuer).sort((a, b) => {
+    const x = val(a, sortKey), y = val(b, sortKey);
+    if (sortKey === "gap") return sortDir * (Math.abs(x) - Math.abs(y));
+    return sortDir * (x > y ? 1 : x < y ? -1 : 0);
+  });
+  return list.map((s) => {
+    const g = B.market.open ? (s.live?.closePx ? s.live.price / s.live.closePx - 1 : null) : s.live?.gap;
+    let r = `<tr class="row" data-id="${esc(s.id)}">
+      <td class="name"><img src="${esc(s.image)}" alt="" loading="lazy"><span class="tk">${esc(s.ticker)}</span><span class="co">${esc(s.company)} · ${esc(s.issuer)}</span></td>
+      <td>${usd(s.live?.price)}</td><td class="${cls(g)}">${pct(g)}</td>
+      <td>${rate(s.all)} <span class="flat">${s.all.decided ? s.all.hits + "/" + s.all.decided : ""}</span></td>
+      <td class="hide-s">${rate(s.weekend)}</td><td class="hide-s">${pct(s.all.medianMove, 1).replace("+", "±")}</td>
+      <td class="hide-s">${s.volume == null ? "–" : "$" + Math.round(s.volume).toLocaleString("en-US")}</td><td class="hide-s">${spark(s.spark)}</td></tr>`;
+    if (openRow === s.id) {
+      const dec = s.recent.filter((x) => x.decided);
+      r += `<tr class="det"><td colspan="8"><div class="bars">${dec.length ? dec.map((x) => barRow({ ...x, ticker: fmtDay(x.to) + (x.kind !== "overnight" ? " ⟡" : "") })).join("") : "No decided gaps yet."}</div>
+      <div style="font:12px var(--mono);color:var(--dim);margin-top:6px">Last opens, newest first. ⟡ weekend or holiday. Mint <a href="https://solscan.io/token/${esc(s.mint)}" target="_blank" rel="noopener">${esc(s.mint.slice(0, 6))}…${esc(s.mint.slice(-4))}</a> · <a href="https://www.coingecko.com/en/coins/${esc(s.id)}" target="_blank" rel="noopener">CoinGecko</a></div></td></tr>`;
+    }
+    return r;
+  }).join("");
+}
+
+async function load() {
+  try {
+    const r = await fetch("/api/board", { cache: "no-store" });
+    B = await r.json();
+    render();
+  } catch (e) { $("#app").innerHTML = `<div class="loading">Couldn't read the board. Retrying…</div>`; }
+}
+load();
+setInterval(load, 120000);
+setInterval(() => B && header(), 30000);
+</script>
+</body>
+</html>

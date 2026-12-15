@@ -1,0 +1,20 @@
+name = "mind-the-gap"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[kv_namespaces]]
+binding = "GAPS"
+id = "818c6939c1074086bdf4914d8412387c"
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+# Secrets (wrangler secret put):
+#   CG_KEY       CoinGecko API key (Demo or Analyst)
+#   CG_PLAN      "pro" for Analyst/paid keys, leave unset for Demo
+#   REFRESH_KEY  any string, enables /api/refresh?key=...

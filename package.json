@@ -1,0 +1,10 @@
+{
+  "name": "mind-the-gap",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/local.mjs",
+    "backfill": "node scripts/backfill.mjs",
+    "deploy": "wrangler deploy"
+  }
+}
