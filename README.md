@@ -6,6 +6,11 @@ Tokenized stocks (xStocks, Backpack, Ondo) trade on Solana around the clock: ove
 
 **Live:** https://mindthegap.market
 
+![The station board in light mode](docs/light.png)
+![Five days of one stock: the bright line is when only the token trades](docs/chart.png)
+![Every stock's next open](docs/stocks.png)
+![Last weekend's calls against what happened](docs/weekend.png)
+
 ## What it shows
 
 - **The call, live.** While the US market is closed: every stock token's price against its last official close, so you see where Solana thinks each stock opens.
@@ -27,23 +32,44 @@ Prices are CoinGecko's, blended across every market a token trades on, Solana an
 
 US holidays and early closes are handled; weekends and holidays count as one long gap.
 
-## Data: CoinGecko API
+## How Coingecko API is used
 
-- `/coins/{id}/market_chart`: 90 days of hourly prices per token, then a 2-day top-up after each open and close.
-- `/simple/price`: live prices and 24h volume for all 44 tokens in one call, every 10 minutes.
-- `/coins/list?include_platform=true`: maps each Solana mint to its CoinGecko id (see `scripts/`).
+It is the whole data layer.
 
-The token list is every Solana tokenized stock from xStocks, Backpack and Ondo that CoinGecko tracks, minus pre-IPO and non-US-listed names.
+- `/coins/list?include_platform=true` matches each token's Solana mint to its CoinGecko id (`scripts/stocks.mjs`).
+- `/coins/{id}/market_chart` gives 90 days of hourly prices per token, then a 2-day top-up after each open and close. Every past open is scored from it.
+- `/simple/price` gives live prices for all 44 tokens in one call, every 10 minutes: the live call on the next open.
+
+## How Solana is used
+
+- Every asset is a tokenized stock issued on Solana by xStocks, Backpack or Ondo, identified by its mint address (`src/stocks.js`).
+- These tokens trade while the exchange is shut. That trading is the signal the site measures and scores.
+- Each stock links to its Solana token on Corium, where it can be traded. The project has no onchain program of its own.
+
+The token list started from the stocks Corium (a Solana trading site by the same maker) lists, minus pre-IPO and non-US-listed names. Everything in this repository was written for this hackathon.
 
 ## Stack
 
 One Cloudflare Worker (`src/worker.js`) with a cron every 10 minutes, KV for price history, static assets in `public/`. The scoring logic is a dependency-free module (`src/gap.js`).
 
+### Setup
+
+Needs Node 22 or newer. Nothing to install.
+
 ```bash
-node scripts/backfill.mjs      # 90 days of history into seed/ (CG_KEY=… optional)
-node scripts/local.mjs         # local preview at http://localhost:8787
-npx wrangler kv namespace create GAPS   # put the id in wrangler.toml
-npx wrangler secret put CG_KEY          # Demo or Analyst key (CG_PLAN=pro for paid)
+git clone https://github.com/KOIA-Digital/mind-the-gap && cd mind-the-gap
+cp .env.example .dev.vars               # your CoinGecko key goes here
+set -a; . ./.dev.vars; set +a
+node scripts/backfill.mjs               # 90 days of history into seed/ (a few minutes)
+node scripts/local.mjs                  # http://localhost:8787
+```
+
+To deploy your own on Cloudflare:
+
+```bash
+npx wrangler kv namespace create GAPS   # put the id in wrangler.toml, and remove its routes
+npx wrangler secret put CG_KEY          # and CG_PLAN=pro for a paid or Analyst key
+npx wrangler secret put REFRESH_KEY
 npx wrangler deploy
 ```
 
