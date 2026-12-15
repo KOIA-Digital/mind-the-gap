@@ -1,15 +1,20 @@
 # Long Tail hackathon submission: Mind the Gap
 
-**One line:** Wall Street closes, Solana doesn't. Mind the Gap reads Solana's tokenized stocks while the exchange is shut, treats their price as a live call on the next open, and scores every call.
+**Link to your submission:** https://mind-the-gap.corium-launch.workers.dev (https://mindthegap.market once its DNS is live)
 
-**Problem.** Stock traders go blind for 65 hours every weekend and 17.5 hours every night. Tokenized stocks on Solana keep trading through all of it, but nobody shows whether that price means anything.
+**Public GitHub repository:** https://github.com/KOIA-Digital/mind-the-gap
 
-**What we built.** A live board that shows Solana's call on the next US open for 44 tokenized stocks from xStocks, Backpack and Ondo, plus a 90-day track record: how often the call pointed the right way, how much of the opening move was already priced in, last weekend stock by stock, and which issuer's tokens track best.
+**Project name and one-line pitch**
+Mind the Gap. Wall Street closes, Solana doesn't: see where tokenized stocks say the market opens next, and how often they get it right.
 
-**Result so far.** Over the last 90 days Solana called the direction of 8 in 10 US opening moves (1,790 of 2,220 opens that moved ≥ 0.25%, across 44 tokens), 85% over weekends, with about two thirds of the opening move already in the price before the bell.
+**What role does Coingecko API play in your project?**
+It is the whole data layer. /coins/list with platforms matches each stock token's Solana mint to its CoinGecko id. /coins/{id}/market_chart gives 90 days of hourly prices for 44 tokens, which we use to score 2,220 past market opens. /simple/price gives live prices for all 44 in one call every 10 minutes, and that becomes the live call on the next open.
 
-**CoinGecko API use.** `market_chart` (hourly history), `simple/price` (live prices + volume for all tokens in one call, every 10 min), `coins/list?include_platform=true` (Solana mint → CoinGecko id). The long tail here is the tail of the clock: the hours the exchange is closed and only Solana is trading.
+**How does your project use Solana?**
+Every asset on the board is a tokenized stock issued on Solana by xStocks, Backpack or Ondo, identified by its mint address. These tokens keep trading when the exchange is shut, and that is the signal we measure: over 90 days they pointed the right way on 81% of opens, 85% over weekends. Each stock links straight to its Solana token on Jupiter. We don't deploy our own program.
 
-**Stack.** Cloudflare Worker + cron + KV; static page; open JSON API at `/api/board`.
+**Any feedback on building with Coingecko API?**
+Best part: 90 days of hourly history in one call, and platform addresses in /coins/list, so going from a Solana mint to a price history took minutes. Harder: keyless calls from Cloudflare Workers always returned 429, and Demo and paid keys look alike but need different hosts and headers, so a wrong match is hard to spot. Wish list: history for many ids in one call, and a per-chain price on the coin endpoints.
 
-**Links.** Live: https://mindthegap.market · Repo: https://github.com/KOIA-Digital/mind-the-gap · Demo video: <link>
+**Anything else?**
+Open JSON API, free to build on: https://mind-the-gap.corium-launch.workers.dev/api/board

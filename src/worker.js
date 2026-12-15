@@ -3,6 +3,8 @@ import { STOCKS } from "./stocks.js";
 
 const DAYS = 90;
 const MAX_HIST_PER_RUN = 12;
+const TAPE_SESSIONS = 5; // trading days on the page's price lines
+const SNAP_EVERY = 25 * 60e3, SNAP_KEEP = 9 * 24 * HOUR;
 
 function cg(env, path) {
   const pro = env.CG_PLAN === "pro";
@@ -46,6 +48,19 @@ async function refresh(env) {
     live = await cg(env, `/simple/price?ids=${STOCKS.map((s) => s.id).join(",")}&vs_currencies=usd&include_last_updated_at=true&include_24hr_vol=true`);
   } catch (e) { console.log(String(e)); }
 
+  // 3. half-hourly snapshots of the live prices: they draw the line through the night, at no extra API call.
+  //    Scoring keeps to CoinGecko's hourly history, so every call is measured the same way.
+  const snaps = (await env.GAPS.get("snaps", "json")) || { at: 0, p: {} };
+  if (Object.keys(live).length && now - snaps.at >= SNAP_EVERY) {
+    for (const s of STOCKS) {
+      const lp = live[s.id];
+      if (lp?.usd) snaps.p[s.id] = [...(snaps.p[s.id] || []), [lp.last_updated_at * 1000, lp.usd]].filter((p) => p[0] > now - SNAP_KEEP);
+    }
+    snaps.at = now;
+    await env.GAPS.put("snaps", JSON.stringify(snaps));
+  }
+  const days = sessions(now - 12 * 24 * HOUR, now).filter((x) => x.open <= now).slice(-TAPE_SESSIONS);
+
   const all = [], stocks = [];
   for (const s of STOCKS) {
     let series = hist[s.id].prices || [];
@@ -61,12 +76,12 @@ async function refresh(env) {
       all: score(g),
       weekend: score(g.filter((x) => x.kind !== "overnight")),
       recent: g.slice(-12).reverse(),
-      spark: series.filter((p) => p[0] > now - 7 * 24 * HOUR).filter((_, i, a) => i % 2 === 0 || i === a.length - 1).map((p) => +p[1].toPrecision(6)),
+      tape: tape(series, snaps.p[s.id] || [], days[0].open),
     });
   }
   const board = {
     updatedAt: now,
-    market: marketState(now),
+    market: { ...marketState(now), days },
     since: all.length ? all.reduce((m, g) => (g.from < m ? g.from : m), "9999") : null,
     overall: score(all),
     weekend: score(all.filter((x) => x.kind !== "overnight")),
@@ -76,6 +91,13 @@ async function refresh(env) {
   };
   await env.GAPS.put("board", JSON.stringify(board));
   return board;
+}
+
+// [minutes since 1970, price] from `from` on: hourly history, with snapshots where history has no point yet.
+function tape(series, snaps, from) {
+  const h = series.filter((p) => p[0] >= from - HOUR);
+  const extra = snaps.filter((p) => p[0] >= from && !h.some((q) => Math.abs(q[0] - p[0]) < 25 * 60e3));
+  return [...h, ...extra].sort((a, b) => a[0] - b[0]).map((p) => [Math.round(p[0] / 60e3), +p[1].toPrecision(6)]);
 }
 
 function lastWeekend(all) {

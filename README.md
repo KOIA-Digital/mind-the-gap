@@ -4,7 +4,7 @@
 
 Tokenized stocks (xStocks, Backpack, Ondo) trade on Solana around the clock: overnight, all weekend, through holidays. While the exchange is shut, their price is the market's live call on the next open. Mind the Gap reads that call for every tokenized stock on Solana and keeps score of how often it was right.
 
-**Live:** https://mindthegap.market
+**Live:** https://mindthegap.market (or https://mind-the-gap.corium-launch.workers.dev)
 
 ## What it shows
 
@@ -22,6 +22,8 @@ Tokenized stocks (xStocks, Backpack, Ondo) trade on Solana around the clock: ove
 | **Outcome** | the token's price 30 min after the open, by then arbitraged back to the real stock |
 | **Hit** | call and outcome point the same way, counted when the open moved ≥ 0.25% |
 | **Priced in** | median of call ÷ outcome: how much of the move was already on Solana |
+
+Prices are CoinGecko's, blended across every market a token trades on, Solana and beyond. A token is only ever compared with itself; the exchange's own quotes aren't used, and on weekdays the call includes what Wall Street's pre-market already knew.
 
 US holidays and early closes are handled; weekends and holidays count as one long gap.
 

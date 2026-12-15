@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8">
+<!-- X cover (default), link preview (?og), profile picture (?avatar, ?avatar=dark). Rendered by render.sh. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&family=Hammersmith+One&display=block">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#000;overflow:hidden}
+body{position:relative;color:#f3f4f1;font-family:Cabin}
+svg.art{position:absolute;left:0;top:0}
+.w{position:absolute}
+h1{font:400 var(--h)/1.04 "Hammersmith One";letter-spacing:-.02em;margin:0;white-space:nowrap}
+h1 span{color:#d6ff14}
+p{margin:.62em 0 0;font-size:calc(var(--h)*.42);color:#aab1b5}
+</style><body><script>
+const q=new URLSearchParams(location.search),og=q.has("og"),av=q.has("avatar"),W=av?800:og?1200:1500,H=av?800:og?630:500,M="MARK";
+document.body.style.cssText=`width:${W}px;height:${H}px`;
+if(av){const dark=q.get("avatar")==="dark";document.body.style.background=dark?"#0b0d0e":"#d6ff14";
+  document.body.innerHTML=`<svg class="art" width="800" height="800" viewBox="0 0 100 100"><path transform="translate(50 50) scale(.62) translate(-50 -50)" fill="${dark?"#d6ff14":"#0b0d0e"}" d="${M}"/></svg>`}
+else{
+  // rings cut down the middle, the right halves lifted: the logo, let loose
+  const cx=og?905:1025,cy=og?315:272,g=og?13:12,lift=og?36:34,NS="NVDA TSLA AAPL AMZN GOOGL COIN HOOD META MSFT SPY";
+  const half=(r,side,s)=>{const y=cy+(side<0?lift:-lift),x=cx+side*g,h=Math.sqrt(Math.max(0,r*r-g*g));return `<path d="M${x} ${y-h}A${r} ${r} 0 0 ${side<0?0:1} ${x} ${y+h}" ${s}/>`};
+  let a="";
+  for(let i=1;i<30;i++){const r=26+i*i*.55+i*24,o=Math.max(.1,.42-i*.013);if(i==5)continue;
+    a+=half(r,-1,`stroke="#fff" stroke-opacity="${o*.75}" stroke-width="1.3"`)+half(r,1,`stroke="#fff" stroke-opacity="${o}" stroke-width="1.3"`)}
+  const R=26+13.75+120;
+  a+=half(R,-1,`stroke="#f3f4f1" stroke-width="15"`)+half(R,1,`stroke="#d6ff14" stroke-width="15"`);
+  // tokens riding the rings: [image, ring index, degrees from up, side]
+  const T=TOKENS,P=og?[[0,3,62,1,40],[1,8,38,1,44],[2,8,128,1,38],[3,11,78,1,46],[4,8,132,-1,40],[5,3,120,-1,32],[6,8,30,-1,36]]:[[0,3,62,1,38],[1,8,44,1,42],[2,8,122,1,36],[3,12,83,1,46],[4,8,128,-1,38],[5,3,118,-1,30],[6,8,36,-1,34]];
+  let im="";P.forEach(([t,i,d,side,s])=>{const r=26+i*i*.55+i*24,t0=d*Math.PI/180,x=cx+side*(g+Math.sin(t0)*r-0),y=cy+(side<0?lift:-lift)-Math.cos(t0)*r;if(!T[t])return;
+    im+=`<circle cx="${x}" cy="${y}" r="${s/2+6}" fill="#000"/><clipPath id="c${t}"><circle cx="${x}" cy="${y}" r="${s/2}"/></clipPath><image href="${T[t]}" x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" clip-path="url(#c${t})" preserveAspectRatio="xMidYMid slice"/>`});
+  document.body.innerHTML=`<svg class="art" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none"><defs><linearGradient id="f" gradientUnits="userSpaceOnUse" x1="0" x2="${cx}" y1="0" y2="0"><stop offset="0" stop-color="#000"/><stop offset=".35" stop-color="#000" stop-opacity=".92"/><stop offset=".72" stop-color="#000" stop-opacity=".62"/><stop offset=".86" stop-color="#000" stop-opacity="0"/></linearGradient></defs>${a}<rect width="${W}" height="${H}" fill="url(#f)"/>${im}</svg>
+  <div class="w" style="${og?"left:72px;top:222px;--h:64px":"left:322px;top:196px;--h:56px"}"><h1>Wall Street closes.<br><span>Solana doesn't.</span></h1><p>mindthegap.market</p></div>`}
+</script>
