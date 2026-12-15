@@ -13,7 +13,7 @@ Tokenized stocks (xStocks, Backpack, Ondo) trade on Solana around the clock: ove
 
 ## What it shows
 
-- **The call, live.** While the US market is closed: every stock token's price against its last official close, so you see where Solana thinks each stock opens.
+- **The call, live.** While the US market is closed: every stock token's price against its own price at the 4 pm close, so you see where Solana thinks each stock opens.
 - **The track record.** Over the last 90 days, how often the call pointed the right way, how much of the opening move it already had, split into weekends and weeknights.
 - **Last weekend.** Friday's close → Solana's Monday call → what actually happened at the bell, stock by stock.
 - **Every stock, every issuer.** 44 tokens from three issuers, with call accuracy per token and per issuer, so you can see whose token tracks best.
