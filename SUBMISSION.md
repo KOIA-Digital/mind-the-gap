@@ -12,4 +12,4 @@
 
 **Stack.** Cloudflare Worker + cron + KV; static page; open JSON API at `/api/board`.
 
-**Links.** Live: https://mindthegap.market · Repo: <github link> · Demo video: <link>
+**Links.** Live: https://mindthegap.market · Repo: https://github.com/KOIA-Digital/mind-the-gap · Demo video: <link>
