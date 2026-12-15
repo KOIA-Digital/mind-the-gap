@@ -1,11 +1,18 @@
 name = "mind-the-gap"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
+
+routes = [
+  { pattern = "mindthegap.market", custom_domain = true },
+  { pattern = "www.mindthegap.market", custom_domain = true },
+]
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
+
 
 [[kv_namespaces]]
 binding = "GAPS"
