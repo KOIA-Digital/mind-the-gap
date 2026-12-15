@@ -158,7 +158,8 @@ span.lg{display:grid;place-items:center;font:400 17px var(--display)}
 .row[aria-expanded=true] .chev{transform:rotate(180deg)}
 .det{padding:6px 8px 26px 64px}
 .det .read{margin-top:8px}
-.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.links span{color:var(--mut);font-size:15px;margin-right:4px}
+.links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
 .links a{padding:7px 14px;border-radius:99px;background:var(--chip);font-size:15px;font-weight:600;text-decoration:none}
 .links a:hover{background:var(--yel);color:#11161b}
 .more{width:100%;padding:16px;color:var(--mut);font-weight:600;font-size:16px}
@@ -392,7 +393,7 @@ function listHtml() {
       <span class="val num"><b class="${cls(v)}">${pct(v)}</b><span>${m.open ? (t ? "said " + pct(t.callGap) : "not scored yet") : usd(s.live?.price)}</span></span>
       <span class="rec">${stops(s.recent)}<span>${s.all.decided ? `${s.all.hits} of ${s.all.decided} right` : "no calls yet"}</span></span>
       <svg class="chev" viewBox="0 0 14 14"><path d="M2 4.5l5 5 5-5"/></svg></button>${on ? `<div class="det">${tapeBox(g, 170)}
-      <div class="links">${g.tokens.map((t) => `<a href="https://jup.ag/tokens/${esc(t.mint)}" target="_blank" rel="noopener">${esc(t.ticker)} by ${esc(t.issuer)}</a>`).join("")}</div></div>` : ""}</div>`;
+      <div class="links"><span>Trade on Corium</span>${g.tokens.map((t) => `<a href="https://corium.so/trade/${esc(t.mint)}" target="_blank" rel="noopener">${esc(t.ticker)} by ${esc(t.issuer)}</a>`).join("")}</div></div>` : ""}</div>`;
   }).join("") + (hidden ? `<button class="more" data-more>${showAll ? "Hide" : "Show"} ${hidden} stocks that barely trade on Solana</button>` : "");
 }
 
