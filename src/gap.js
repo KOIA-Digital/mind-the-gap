@@ -56,23 +56,26 @@ export function marketState(now = Date.now()) {
   return { open: !!cur, current: cur || null, lastClose: prev, nextOpen: next };
 }
 
-// series: [[ms, price], ...] sorted
+// series: [[ms, price], ...] sorted by time. Binary search: first index with time >= t.
+function idx(series, t) {
+  let lo = 0, hi = series.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (series[m][0] < t) lo = m + 1; else hi = m; }
+  return lo;
+}
 function at(series, t, tol = 40 * 60e3) {
+  const i = idx(series, t);
   let best = null, bd = Infinity;
-  for (const p of series) {
-    const d = Math.abs(p[0] - t);
-    if (d < bd) { bd = d; best = p; }
-  }
-  return bd <= tol ? best[1] : null;
+  for (const p of [series[i - 1], series[i]]) if (p && Math.abs(p[0] - t) < bd) { bd = Math.abs(p[0] - t); best = p; }
+  return best && bd <= tol ? best[1] : null;
 }
 function lastBefore(series, t, maxAge = 2 * HOUR) {
-  let best = null;
-  for (const p of series) if (p[0] <= t) best = p; else break;
-  return best && t - best[0] <= maxAge ? best[1] : null;
+  const i = idx(series, t + 1) - 1;
+  const p = series[i];
+  return p && t - p[0] <= maxAge ? p[1] : null;
 }
 function firstAfter(series, t, maxAge = 2 * HOUR) {
-  for (const p of series) if (p[0] >= t) return p[0] - t <= maxAge ? p[1] : null;
-  return null;
+  const p = series[idx(series, t)];
+  return p && p[0] - t <= maxAge ? p[1] : null;
 }
 
 const FLAT = 0.0025; // moves under 0.25% are noise, not a call

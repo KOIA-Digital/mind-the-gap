@@ -56,7 +56,7 @@ async function refresh(env) {
     all.push(...g.map((x) => ({ ...x, ticker: s.ticker })));
     stocks.push({
       ...s,
-      volume: lp?.usd_24h_vol ?? null,
+      volume: lp?.usd_24h_vol ?? s.baseVol ?? null,
       live: liveCall(series, now),
       all: score(g),
       weekend: score(g.filter((x) => x.kind !== "overnight")),
