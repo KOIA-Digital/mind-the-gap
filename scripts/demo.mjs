@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-const URL_ = process.argv[2] || "https://mind-the-gap.corium-launch.workers.dev/", FPS = 30, PORT = 9377;
+const URL_ = process.argv[2] || "https://mindthegap.market/", FPS = 30, PORT = 9377;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mtg-"));
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--hide-scrollbars", `--remote-debugging-port=${PORT}`, `--user-data-dir=${dir}/p`, "about:blank"], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

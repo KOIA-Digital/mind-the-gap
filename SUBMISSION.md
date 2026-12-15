@@ -1,6 +1,6 @@
 # Long Tail hackathon submission: Mind the Gap
 
-**Link to your submission:** https://mind-the-gap.corium-launch.workers.dev (https://mindthegap.market once its DNS is live)
+**Link to your submission:** https://mindthegap.market
 
 **Public GitHub repository:** https://github.com/KOIA-Digital/mind-the-gap
 
@@ -17,4 +17,4 @@ Every asset on the board is a tokenized stock issued on Solana by xStocks, Backp
 Best part: 90 days of hourly history in one call, and platform addresses in /coins/list, so going from a Solana mint to a price history took minutes. Harder: keyless calls from Cloudflare Workers always returned 429, and Demo and paid keys look alike but need different hosts and headers, so a wrong match is hard to spot. Wish list: history for many ids in one call, and a per-chain price on the coin endpoints.
 
 **Anything else?**
-Open JSON API, free to build on: https://mind-the-gap.corium-launch.workers.dev/api/board
+Open JSON API, free to build on: https://mindthegap.market/api/board
